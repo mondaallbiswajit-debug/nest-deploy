@@ -1,4 +1,4 @@
-```dockerfile
+
 # =========================
 # Build stage
 # =========================
@@ -46,4 +46,3 @@ EXPOSE 3000
 
 # Start application
 CMD ["node", "dist/main.js"]
-```
