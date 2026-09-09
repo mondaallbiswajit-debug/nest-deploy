@@ -43,7 +43,7 @@ pipeline {
                  EOF
                 '''
 
-                archiveArtifacts artifacts: 'build-info-$BUILD_NUMBER.txt', followSymlinks: false
+                archiveArtifacts artifacts: "build-info-${BUILD_NUMBER}.txt", followSymlinks: false
             }
         }
         stage ('test') {
