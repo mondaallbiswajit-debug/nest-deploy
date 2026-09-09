@@ -5,12 +5,6 @@ pipeline {
         TAG="${BUILD_NUMBER}"
     }
     stages {
-        stage ('checkout') {
-            steps {
-                echo "checking out from private repo"
-                git branch: 'main', credentialsId: 'github-identity', poll: false, url: 'https://github.com/mondaallbiswajit-debug/nest-deploy.git'
-            }
-        }
         stage ('build') {
             steps {
                 echo "this is build steps!"
@@ -34,6 +28,22 @@ pipeline {
                 sh 'docker pull "$IMAGE:$TAG"'
                 sh 'docker rm -f nest-deploy || true'
                 sh 'docker run -d --name nest-deploy -p 5000:3000 "$IMAGE:$TAG"'
+
+
+                // store the artifact
+
+                sh '''
+                 cat > build-info-$BUILD_NUMBER.txt <<EOF
+                 BUILD: $BUILD_NUMBER
+                 IMAGE: $IMAGE:$TAG
+                 COMMIT: ${GIT_COMMIT}
+                 BRANCH: $GIT_BRANCH
+                 TIME:$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+                 BUILD_URL:$BUILD_URL
+                 EOF
+                '''
+
+                archiveArtifacts artifacts: 'build-info-$BUILD_NUMBER.txt', followSymlinks: false
             }
         }
         stage ('test') {
@@ -42,5 +52,21 @@ pipeline {
                 sh 'sleep 2; echo "hit http://localhost:5000 to see this app"'
             }
         }
+
+        stage ('clean_workspace') {
+            steps{
+                cleanWs()
+            }
+        }
+    }
+
+    post{
+        success {
+            echo "Build ${env.BUILD_NUMBER} success"
+        }
+        failure {
+            echo "Build ${env.BUILD_NUMBER} failed"
+        }
+        always {echo "Build ${env.BUILD_NUMBER} FINISHED"}
     }
 }
