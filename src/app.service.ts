@@ -8,6 +8,6 @@ export class AppService {
   }
 
   getMessage(){
-    return "hello from automated CL/CD"
+    return "hello from automated CL/CD recheck"
   }
 }
