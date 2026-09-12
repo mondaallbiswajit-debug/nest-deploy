@@ -3,6 +3,8 @@ pipeline {
     environment {
         IMAGE="docker.io/mondaallbiswajit/nest-deploy"
         TAG="${BUILD_NUMBER}"
+        EC2_HOST="ec2-15-207-16-107.ap-south-1.compute.amazonaws.com"
+        EC2_USER="ubuntu"
     }
     stages {
         stage ('build') {
@@ -24,11 +26,16 @@ pipeline {
         }
         stage ('deploy') {
             steps {
-                echo "deploy the application"
-                sh 'docker pull "$IMAGE:$TAG"'
-                sh 'docker rm -f nest-deploy || true'
-                sh 'docker run -d --name nest-deploy -p 5000:3000 "$IMAGE:$TAG"'
-
+                echo "deploy the application to EC2 (${EC2_HOST})"
+                withCredentials([sshUserPrivateKey(credentialsId: 'ec2-ssh-key', keyFileVariable: 'SSH_KEY')]) {
+                    sh '''
+                        ssh -o StrictHostKeyChecking=no -i "$SSH_KEY" "$EC2_USER@$EC2_HOST" bash -s <<EOF
+docker pull $IMAGE:$TAG
+docker rm -f nest-deploy || true
+docker run -d --name nest-deploy -p 5000:3000 $IMAGE:$TAG
+EOF
+                    '''
+                }
 
                 // store the artifact
 
@@ -49,7 +56,7 @@ pipeline {
         stage ('test') {
             steps {
                 echo "now test the application"
-                sh 'sleep 2; echo "hit http://localhost:5000 to see this app"'
+                sh 'sleep 2; echo "hit http://$EC2_HOST:5000 to see this app"'
             }
         }
 
