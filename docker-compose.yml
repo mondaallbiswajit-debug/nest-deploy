@@ -1,0 +1,37 @@
+# Local development setup with hot reload.
+#
+#   docker compose up --build     # start
+#   docker compose down           # stop
+#
+# The whole project is mounted into the container, so any file change is
+# picked up by `nest start --watch` and the app reloads automatically.
+#
+# After adding/removing dependencies, recreate node_modules:
+#   docker compose up --build -V
+#
+# App:     http://localhost:3000
+# Swagger: http://localhost:3000/api/docs
+
+services:
+  app:
+    build:
+      context: .
+      target: development
+    image: nest-deploy:dev
+    container_name: nest-deploy-dev
+    ports:
+      - "3000:3000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+    # Run as your host user so files written into the project (dist/) aren't root-owned
+    user: "${UID:-1000}:${GID:-1000}"
+    volumes:
+      # Mount the project for hot reload
+      - .:/app
+      # Keep the container's own node_modules (not the host's)
+      - /app/node_modules
+    restart: unless-stopped

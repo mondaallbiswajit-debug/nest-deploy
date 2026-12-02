@@ -7,7 +7,7 @@ export class AppService {
     return 'Hello from multi branch pipeline World! modify again';
   }
 
-  getMessage(){
+  getMessage(): string {
     return "hello from automated CL/CD recheck"
   }
 }
